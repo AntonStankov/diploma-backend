@@ -1,0 +1,8 @@
+apiVersion: v2
+name: quarkus-helm
+description: A Helm chart for Quarkus Task Manager Application
+version: 0.1.3
+appVersion: "1.0.0"
+maintainers:
+  - name: Anton Stankov
+    email: antonstwork@gmail.com

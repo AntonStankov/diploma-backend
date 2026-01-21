@@ -1,0 +1,87 @@
+replicaCount: 1
+
+# Namespace configuration
+namespace:
+  create: false
+  name: "backend"
+  annotations: {}
+
+image:
+  repository: antoncr.azurecr.io/code-with-quarkus
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+autoscaling:
+  enabled: false
+
+serviceAccount:
+  create: false
+  name: ""
+
+podSecurityContext: {}
+securityContext: {}
+
+ingress:
+  enabled: false
+  className: "nginx"  # or "azure-application-gateway" for AGIC
+  annotations:
+    # nginx.ingress.kubernetes.io/rewrite-target: /
+    # kubernetes.io/ingress.class: nginx
+  hosts:
+    - host: ""  # Leave empty for any host, or set specific domain
+      paths:
+        - path: /
+          pathType: Prefix
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# db
+postgresql:
+  database: appdb
+  username: pgadmin
+
+jwt:
+  issuer: "https://taskmanager.acme.org"
+  privateKey: "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2UUlCQURBTkJna3Foa2lHOXcwQkFRRUZBQVNDQktjd2dnU2pBZ0VBQW9JQkFRRFQvcE9DZnErRFFKRjMKaDhqdzNGQU54MTlxSnRmQ3NsSmZ4OXRSRmRLRExHaUpDc1BJbUhCT1hIK2NybXhjTmxhQWZHa2dDd3Q2MlR2bgpWVWpCWEtxZUMzc3BmWlZIb2VwSysxUUVDNExnTmxwZlFsT1hXRVFzdnJGNTE2Q3JjLzZtT1hpakhBdGR1YkM1Cm15VWtrdUl6OGFNSmxxT3kyMHgzcmpVV3J4Rmw1WFdKS0x4bDJac2w5a0hxemd6UWE0aW5uTzVwNzdlZzZYMVIKNjNuNVdHeTN1UWNCdzVvazlDNWJSQ3ZJZkQzcGp3OXlsZ095cVJEQUdDd3YyTmFWZnAyNXF5MFNqNzdnQXNSUgpjRzcxaXRVL2kxOHJzSnNDdmV3dDJOZi9VZDJzNnp4bUdqV3Q1bmllRG1RVjBPaTJMNkNqZ3pvdkkzUkFHNHpRCmlEZUp5TVNaQWdNQkFBRUNnZ0VBQll6bWFBM2cwc1VKb2ZscFJJd2lJUEE1d20zY3E0MXZiSEJQUU5EYlU0R2gKeFlmRmZ6NmxmeG03SWhzcmZXRVRVL2NkNmYrOEI5WUE5R0kyWHRDcUsydmx5RHp3WUFFZ1lTRHlMczV0MldpMgo1a1JXYTdHZERGWmNUM0k2czg1OFNmWWFmMXZFUE9xWUVzMzU4NXFRWjFlQjR5WUJhSFVITENHQXBKVEdGZmEzCko3a1JHcGM1c0syTTBrektOcGFZa3dEU3p5ZjRRSzcyU1VwaHZqTVdsNUxEZXF4VlIyS3l4cUpxVmR2ZVphdGUKVmFGQWt0bDZ2bmpvV3Q3MlpVdU1XWHl4Zklnb2dTRFVpLzYvMkZ6RzJZNzNrSTgva2VTYVk5eHcvMkN4SmJVZgpReVpzMmJLcFVsZkJFNUdqb0ZXUk5ReUVPRjVCYU9ka00yQTVvRHJmSVFLQmdRRDhNekNXMW1JWFNyV0hCbkFjCnZGSWYrTjQvNGxKRTFkZHZXM05MYXowenh1RUhjbnQ3dzY5aG94S1FNRWU3ak1mTElhb0xId3FydFhodGZ3U0cKRk5Rc3poRXNiOVBDdEliaTBQMU5xRlUzZVpMVVo2c0o5czY0Rjltc2d4QzhTRHM5YnA0UndaNExmUkVtQnlPagpqSFgxcDVYV0dDZDkxSWJvVDBYdzVVSzRlUUtCZ1FEWE1FMUFRdS9Id1M2Mi80RDZYMXY3U2dqcVpiVEdFOENlCkFwcVErWENtSldhTDJZakR1dUhsaDR2YlRCWFB1NlU3TFpzRlg2S081ZHl5dTNNT00vTmJjeG4vUW1PQnlZWlYKNyszR0NKU0hVMDMwMjZqbHJOQytmUUQyYjZ6VHJYM2p2RDdENFFSVm9Va2V3TFY3NitrM3RxK2oyYjVJOEVndQo1anpaUlZHbElRS0JnQjhiNFY1NXkxZThLM0FnWnl2a1B1MGFzYStIcDBZK2FuaWQremJPWDVwSGFmS1ZPSTRuCnNUYUYrd0EyTkdMNkZwc0Q2QW0vSm4zUHdLOGcvOW5hTCtIbStVOVY2L1VVZDU3NjBJUUh3NXM0TDlocmdUbVYKYkNKaExzU00xaitqV1V0V25jRHE5U2ZOb1pQalJZNGpBVm52OWhlV215aDJVcjNOS1g5eGlDMWhBb0dCQUt5egpXanhwdkREUHpPTVhXZmNXMHladys0akxDWE15NVJLck9rdUJ0YlBTTG1Pc3VVT0UxOGt6cUwzZWFWN24xU3NTClplakJJU0NZUURDOW1oQmJCME5zcy8rVjAzQ1ZRUmYxVUJud1J1djRvb2NTUjVIVXlVOG4yYjd1VDRFdkt1cTcKNkkraUpxMW1uTjF1Z2ZpcmsrZWYyWVNodTBLa2ZQb08wK1QzNmhlaEFvR0FlcnVGMytlR2VucGV4eGxCMm1WdgpoUmZOQ3cybERaTWdndjVueGp0R09vVzd3RHhKR2xXd29TdGtUeEJFMmlHVnUwUFp4cW84eU45T1RUVEJiWGNNCmlPQ1Jud2ZscnNnMXgvcnNseXVMWm80ZnlhNGVnT3VmT3RKaG9Qb3BZVEQ5QnF4Zi9FZjlrUjdodmxvdTN5ZjUKMzRHK25FVUlVWmp6bk4vRFdhTGtzNUU9Ci0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0="
+  publicKey: "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUEwLzZUZ242dmcwQ1JkNGZJOE54UQpEY2RmYWliWHdySlNYOGZiVVJYU2d5eG9pUXJEeUpod1RseC9uSzVzWERaV2dIeHBJQXNMZXRrNzUxVkl3VnlxCm5ndDdLWDJWUjZIcVN2dFVCQXVDNERaYVgwSlRsMWhFTEw2eGVkZWdxM1ArcGpsNG94d0xYYm13dVpzbEpKTGkKTS9HakNaYWpzdHRNZDY0MUZxOFJaZVYxaVNpOFpkbWJKZlpCNnM0TTBHdUlwNXp1YWUrM29PbDlVZXQ1K1Zocwp0N2tIQWNPYUpQUXVXMFFyeUh3OTZZOFBjcFlEc3FrUXdCZ3NMOWpXbFg2ZHVhc3RFbysrNEFMRVVYQnU5WXJWClA0dGZLN0NiQXIzc0xkalgvMUhkck9zOFpobzFyZVo0bmc1a0ZkRG90aStnbzRNNkx5TjBRQnVNMElnM2ljakUKbVFJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t"
+
+# Quarkus-specific configuration exposed as environment variables
+quarkus:
+  datasource:
+    dbKind: postgresql
+    devservices:
+      enabled: false
+  hibernate:
+    orm:
+      database:
+        generation: update
+      log:
+        sql: true
+  http:
+    cors:
+      enabled: true
+      origins: "*"
+      methods: "GET,PUT,POST"
+      headers: "X-Custom-Header,Content-Type,Authorization"
+      exposedHeaders: "Content-Disposition"
+      accessControlMaxAge: "24H"
+      accessControlAllowCredentials: true
+
+# secrets
+secrets:
+  database:
+    create: true
+  jwt:
+    create: true
+
+# env vars
+env: []
+  # - name: QUARKUS_DATASOURCE_URL
+  #   value: ""

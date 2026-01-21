@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "code-with-quarkus.fullname" . }}
+  {{- if .Values.namespace.create }}
+  namespace: {{ .Values.namespace.name }}
+  {{- end }}
+  labels:
+    {{- include "code-with-quarkus.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "code-with-quarkus.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "code-with-quarkus.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "code-with-quarkus.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          env:
+            - name: QUARKUS_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "code-with-quarkus.fullname" . }}-db-secret
+                  key: username
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "code-with-quarkus.fullname" . }}-db-secret
+                  key: password
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "code-with-quarkus.fullname" . }}-db-secret
+                  key: url
+            - name: MP_JWT_VERIFY_ISSUER
+              value: {{ .Values.jwt.issuer | quote }}
+            - name: MP_JWT_VERIFY_PUBLICKEY_LOCATION
+              value: "/deployments/config/META-INF/resources/publicKey.pem"
+            - name: SMALLRYE_JWT_SIGN_KEY_LOCATION
+              value: "/deployments/config/META-INF/resources/privateKey.pem"
+            - name: QUARKUS_DATASOURCE_DB_KIND
+              value: {{ .Values.quarkus.datasource.dbKind | quote }}
+            - name: QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION
+              value: {{ .Values.quarkus.hibernate.orm.database.generation | quote }}
+            - name: QUARKUS_HIBERNATE_ORM_LOG_SQL
+              value: {{ .Values.quarkus.hibernate.orm.log.sql | quote }}
+
+            - name: QUARKUS_DATASOURCE_DEVSERVICES_ENABLED
+              value: {{ .Values.quarkus.datasource.devservices.enabled | quote }}
+
+            - name: QUARKUS_HTTP_CORS_ENABLED
+              value: {{ .Values.quarkus.http.cors.enabled | quote }}
+            - name: QUARKUS_HTTP_CORS_ORIGINS
+              value: {{ .Values.quarkus.http.cors.origins | quote }}
+            - name: QUARKUS_HTTP_CORS_METHODS
+              value: {{ .Values.quarkus.http.cors.methods | quote }}
+            - name: QUARKUS_HTTP_CORS_HEADERS
+              value: {{ .Values.quarkus.http.cors.headers | quote }}
+            - name: QUARKUS_HTTP_CORS_EXPOSED_HEADERS
+              value: {{ .Values.quarkus.http.cors.exposedHeaders | quote }}
+            - name: QUARKUS_HTTP_CORS_ACCESS_CONTROL_MAX_AGE
+              value: {{ .Values.quarkus.http.cors.accessControlMaxAge | quote }}
+            - name: QUARKUS_HTTP_CORS_ACCESS_CONTROL_ALLOW_CREDENTIALS
+              value: {{ .Values.quarkus.http.cors.accessControlAllowCredentials | quote }}
+          {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: jwt-keys
+              mountPath: /deployments/config/META-INF/resources/
+              readOnly: true
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: {{ include "code-with-quarkus.fullname" . }}-jwt-keys
